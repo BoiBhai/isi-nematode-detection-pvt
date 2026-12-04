@@ -1,20 +1,12 @@
-# 6 types of nematodes
+# 6 species of nematodes
 
-Y is the species of Meloidogyne:
+$Y$ is the species of Meloidogyne:
 1. Graminicola
 2. Incognita
 3. Javanica
 4. Hapla
 5. Enterolobii
 6. Arenaria
-
-X:
-1. Collection region
-2. Collection time
-
-X hat derived from perineal imagery:
-1. Vulva-anus distance
-
 
 
 # Diferences between these types and detection mechanisms (Gemini)
@@ -44,17 +36,37 @@ Perineal patterns alone have within-species variation and overlap (especially be
 * **Ridge frequency & orientation:** Striae spacing, wave amplitude/roughness, and ridge angle near the lateral zones.
 * **Lateral-zone discontinuities:** Presence of continuous lateral incisures (*M. javanica*) vs. forked/broken striae (*M. arenaria*) or phasmid/tail-tip cues (*M. graminicola*).
 
-
 * **Collection Date & Time (Metadata):**
 * **Seasonal & temperature proxies:** Cyclical encoding (`sin`/`cos` of day-of-year) captures crop cycles and soil temperature regimes—for example, *M. hapla* favors cooler/temperate conditions while *M. incognita*, *M. javanica*, and *M. graminicola* are prominent in warmer/tropical-subtropical windows.
 * **Batch/session & time-of-day effects:** Collection timestamps often correlate with sampling site, host crop stage, or slide-prep/imaging batches. Treat timestamp features carefully as *contextual covariates* rather than direct species proof so the model does not over-rely on sampling bias.
 
+# Desired Feature procurement
 
+The following is my assumption on what kind of data will be available in how much detail/ certainty. It may vary. However these are some desired variables I came up with based on the above summary.
 
-### 3. Designing an Explainable Architecture
+$X$, metadata registered beforehand:
+1. Collection region
+2. Collection time
+3. Collection temperature (and other relevant climatic conditions?)
+4. Collection host crop life-stage
 
-1. **Extract Interpretable + Deep Visual Features:** Combine domain-derived measurements (arch height-to-width ratio, stria spacing/orientation histograms, lateral-region edge energy) with a lightweight CNN backbone.
-2. **Fuse Tabular Metadata Cleanly:** Feed cyclical date features and batch/time indicators into a tabular branch or GAM / shallow gradient-boosted layer fused with the image representation.
-3. **Generate Faithful Explanations:**
-* Use Grad-CAM or integrated gradients to verify the model focuses on the dorsal arch, lateral lines, or tail/phasmid zone rather than slide edges or artifacts.
-* Use SHAP to show how much each visual trait versus seasonal timing pushed the prediction, and report per-species confidence/ambiguity flags when *M. incognita* and *M. enterolobii* look similar.
+$(\hat X, p_X)$, machine derived from perineal imagery, with appropriate certainty scores (based on expert input/ machine confidence):
+1. Perineal section shape, curvature, jaggedness
+2. Dorsal, ventral heights
+3. Dorsal arch length
+4. Dorsal arch curvature and curvature variance
+5. Striae spacing, wave amplitude/roughness
+6. **Ridge angle near the lateral zones** (What is this?)
+
+$C$, categorical concepts derived from expert annotations: Unknown what could be available.
+
+$(\hat C, p_C)$, categorical concepts machine derived from perineal imagery, with appropriate certainty scores:
+* Presence of continuous lateral incisures (*M. javanica*) 
+* forked/broken striae (*M. arenaria*)
+* phasmid/tail-tip cues (*M. graminicola*)
+
+$Z$, information not available from perineal imagery and also suspected to be impresent in initial annotations:
+1. tail-tip indentation/stippling
+
+CV-ML training will be required for machine derivation of all hat ( $\hat \cdot$ ) features.
+

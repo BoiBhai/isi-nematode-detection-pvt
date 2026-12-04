@@ -17,17 +17,6 @@ Data to incorporate:
 4. spatiotemporal coordinates
 5. sensor streams
 
-The primary integration methods include:
-* **Input-Level Stacking (Early Fusion):** Dense spatial metadata (e.g., depth maps, LiDAR projections, thermal bands, or rasterized coordinates) is concatenated directly as extra input channels to the first convolutional layer.
-* **Feature Concatenation (Late Fusion):** The CNN extracts image embeddings while a separate encoder (e.g., [MLP](https://www.alphaxiv.org/abs/2607.07756), FT-Transformer) encodes metadata/tabular attributes. The resulting feature vectors are concatenated before final dense classification layers.
-* **Feature-Wise Linear Modulation (FiLM / Conditioning):** Auxiliary inputs predict affine transformation parameters ($\gamma, \beta$) that scale and shift the intermediate convolutional feature maps:
-$\text{FiLM}(x) = \gamma(z) \odot x + \beta(z)$. This lets metadata actively steer spatial feature extraction.
-* **Hypernetworks:** A secondary network processes tabular/metadata inputs to directly generate or adapt the convolutional filter weights or adapter parameters ([HyperFusion](https://www.alphaxiv.org/abs/2403.13319), [PEFT Adapters](https://www.alphaxiv.org/abs/2606.11682)).
-* **Cross-Attention & Gated Fusion:** Intermediate CNN activations and tabular/text embeddings interact dynamically via multi-head cross-attention or gating mechanisms ([MCFNet](https://www.alphaxiv.org/abs/2505.23365)), allowing the network to weight modalities according to sample-level confidence.
-* **Multimodal Contrastive Pretraining:** Self-supervised alignment projects auxiliary data and images into a shared embedding space before fine-tuning, improving representation quality even when metadata is missing at inference ([TIP](https://www.alphaxiv.org/abs/2407.07582), [Cross-Contrastive Pre-Training](https://www.alphaxiv.org/abs/2504.20322)).
-
-* **Bayesian / Logit-Level Post-Priors:** Independent classifiers run on images and metadata, combining outputs via product-of-experts or using metadata-derived class distributions as dynamic prior probabilities $P(y \mid z)$ over CNN softmax predictions.
-
 # Pointers
 
 2. Topological data analysis for partitionability analysis of datasets?
@@ -41,6 +30,19 @@ $\text{FiLM}(x) = \gamma(z) \odot x + \beta(z)$. This lets metadata actively ste
 
 ## Dataset specific tasks
 
+### Data collection
+
+#### Image requirements
+1. New dataset of images of all 6 nematode species
+2. Any additional tabular databases of the images' metadata (location, time, any expert annotated features, etc.) if collected
+3. Scale bar removed images
+4. 1-3 blank captures from microscope to identify specs and noise fields
+
+#### Data and annotation requirements
+1. Brightness, contrast, etc. settings on microscope at time of capture (helps preprocess images clearly)
+2. Fully anotated specimen diagram-standard microsopic image of all kinds of nematodes
+
+
 ### Processing, layer 1
 1. **Eliminate lens dirt and artifacts**
    1. Analyse static artifacts remaining constant over all images (black specs of dirt, grease, etc.).
@@ -49,12 +51,16 @@ $\text{FiLM}(x) = \gamma(z) \odot x + \beta(z)$. This lets metadata actively ste
    1. If possible obtain text-unappended-over-images dataset with fixed maginification
 
 ### ML, layer 2
-1. For all captured images, identify:
+1. For all captured images, train models that can identify:
    1. The anatomical position whose image it is. Separate anatomy-wise ML models may be used for subanatomy detection and prediction
    2. The subanatomical features present and their measurements and distances within the anatomical part
 
 ## Processing, layer 3
-1. Rotate images keeping vulva horizontal and centered 
+1. Create major axis (horizontal) along the vulval line exactly and the semi-minor axis (vertical) as the perpendicular from the anus upto the vulval line.
+2. Call the length of the semi-minor axis the "radius", the location of the anus the "center"
+3. Rotate images keeping major and minor axes horizontal and vertical respectively.
+4. Crop a radial area of length 3*radius around the central anus. Center the image so that the anus remains at the center of the cropped image.
+6. ENSURE THAT SCALE BAR IS NO LONGER PART OF THE IMAGE.
 
 protopnet
 we can create broden type dataset for nematodes and publish a paper
